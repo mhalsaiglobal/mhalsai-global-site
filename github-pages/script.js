@@ -23,6 +23,7 @@
     if (data.email) lines.push('Email: ' + data.email);
     if (data.phone) lines.push('Phone: ' + data.phone);
     if (data.productInterest) lines.push('Product: ' + data.productInterest);
+    if (data.quantity) lines.push('Quantity: ' + data.quantity);
     if (data.destinationPort) lines.push('Destination: ' + data.destinationPort);
     if (data.message) lines.push('Notes: ' + data.message);
     return lines.join('\n');
@@ -37,9 +38,16 @@
   function setMenuOpen(open) {
     if (!navMenu || !hamburgerBtn) return;
     navMenu.classList.toggle('open', open);
+    hamburgerBtn.classList.toggle('is-open', open);
     hamburgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (iconMenu) iconMenu.hidden = open;
-    if (iconClose) iconClose.hidden = !open;
+    if (iconMenu) {
+      if (open) iconMenu.setAttribute('hidden', '');
+      else iconMenu.removeAttribute('hidden');
+    }
+    if (iconClose) {
+      if (open) iconClose.removeAttribute('hidden');
+      else iconClose.setAttribute('hidden', '');
+    }
   }
 
   if (hamburgerBtn && navMenu) {
@@ -253,12 +261,14 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
 
+      var qtyEl = document.getElementById('quantity');
       var data = {
         name: (document.getElementById('name').value || '').trim(),
         company: (document.getElementById('company').value || '').trim(),
         email: (document.getElementById('email').value || '').trim(),
         phone: (document.getElementById('phone').value || '').trim(),
         productInterest: productSelect ? productSelect.value : 'Turmeric Powder',
+        quantity: qtyEl ? (qtyEl.value || '').trim() : '',
         destinationPort: (document.getElementById('destination').value || '').trim(),
         message: (document.getElementById('message').value || '').trim(),
       };
@@ -315,6 +325,13 @@
       if (submitBtnLabel) submitBtnLabel.textContent = 'Sending...';
       if (formStatus) formStatus.hidden = true;
 
+      var subjectInput = document.getElementById('formSubject');
+      if (subjectInput) {
+        var subject = 'Export Enquiry: ' + (data.productInterest || 'General');
+        if (data.destinationPort) subject += ' - ' + data.destinationPort;
+        subjectInput.value = subject;
+      }
+
       var formData = new FormData(form);
       fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -347,8 +364,45 @@
         })
         .finally(function () {
           if (submitBtn) submitBtn.disabled = false;
-          if (submitBtnLabel) submitBtnLabel.textContent = 'Send Enquiry';
+          if (submitBtnLabel) submitBtnLabel.textContent = 'Request a Quote';
         });
     });
   }
+
+  // Privacy Notice modal
+  var privacyModal = document.getElementById('privacyModal');
+  var openPrivacyFormBtn = document.getElementById('openPrivacyFormBtn');
+  var openPrivacyFooterBtn = document.getElementById('openPrivacyFooterBtn');
+  var closePrivacyBtn = document.getElementById('closePrivacyBtn');
+
+  function setPrivacyOpen(open) {
+    if (!privacyModal) return;
+    privacyModal.hidden = !open;
+  }
+
+  if (openPrivacyFormBtn) {
+    openPrivacyFormBtn.addEventListener('click', function () {
+      setPrivacyOpen(true);
+    });
+  }
+  if (openPrivacyFooterBtn) {
+    openPrivacyFooterBtn.addEventListener('click', function () {
+      setPrivacyOpen(true);
+    });
+  }
+  if (closePrivacyBtn) {
+    closePrivacyBtn.addEventListener('click', function () {
+      setPrivacyOpen(false);
+    });
+  }
+  if (privacyModal) {
+    privacyModal.addEventListener('click', function (e) {
+      if (e.target === privacyModal) setPrivacyOpen(false);
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && privacyModal && !privacyModal.hidden) {
+      setPrivacyOpen(false);
+    }
+  });
 })();

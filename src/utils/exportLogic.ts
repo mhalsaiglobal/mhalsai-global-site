@@ -17,6 +17,7 @@ export interface InquiryFormData {
   email: string;
   phone: string;
   productInterest: string;
+  quantity: string;
   destinationPort: string;
   message: string;
 }
@@ -27,8 +28,7 @@ export interface ValidationResult {
 }
 
 export const WHATSAPP_NUMBER = '918600190300';
-export const LOGO_ASSET_URL =
-  '/assets/aistudio/03_Mhalsai_Global_Circular_Full_Tagline_Transparent_53ce9052.png';
+export const LOGO_ASSET_URL = '/assets/extracted/logo.png';
 export const HERO_TURMERIC_URL = '/assets/extracted/hero_turmeric.jpg';
 export const RHIZOME_SLICE_URL = '/assets/extracted/rhizome_slice.jpg';
 export const LEAF_LEFT_URL = '/assets/extracted/leaf_left.png';
@@ -59,19 +59,42 @@ export const CORE_VALUES: CoreValue[] = [
     num: '01',
     title: 'Quality & Consistency',
     description:
-      'Carefully sourced products and a commitment to maintaining consistent quality.',
+      'Sourced with care, against a specification agreed with you before the order.',
   },
   {
     num: '02',
     title: 'Honesty & Transparency',
     description:
-      'Clear communication, ethical practices, and integrity in every interaction.',
+      'Straight answers on what we can supply, at what price and by when.',
   },
   {
     num: '03',
     title: 'Reliable Partnerships',
     description:
-      'Building lasting business relationships through trust, reliability, and mutual growth.',
+      'We follow through and keep you informed, from the first order to the next.',
+  },
+];
+
+export const ENQUIRY_STEPS: Array<{ num: string; title: string; description: string }> = [
+  {
+    num: '1',
+    title: 'Send your requirement',
+    description: 'Product, quantity, packaging and destination port.',
+  },
+  {
+    num: '2',
+    title: 'Receive a quotation',
+    description: 'Availability, price and trade terms in writing.',
+  },
+  {
+    num: '3',
+    title: 'Agree the details',
+    description: 'Specification, sample and documents, as needed.',
+  },
+  {
+    num: '4',
+    title: 'Confirm the order',
+    description: 'Payment terms, packing and dispatch plan agreed.',
   },
 ];
 
@@ -116,10 +139,10 @@ export const TYPICAL_PARAMETERS: Array<{ label: string; value: string }> = [
   { label: 'Botanical Name', value: 'Curcuma longa L.' },
   { label: 'Origin', value: 'India' },
   { label: 'Typical Form', value: 'Fine ground powder (60 to 80 mesh on request)' },
-  { label: 'Typical Curcumin Options', value: '2.5%, 3.0% to 4.5%, or 4.5%+ (discussed per order)' },
-  { label: 'Typical Moisture Target', value: 'Up to 9.5% (low-moisture packing discussed)' },
-  { label: 'Typical Packing Options', value: '25 kg / 50 kg bags or custom buyer formats' },
-  { label: 'Indicative 20 ft Container Load', value: '14 to 18 MT (varies by bag type and palletization)' },
+  { label: 'Curcumin Options', value: 'Discussed per order (lab test report on request)' },
+  { label: 'Moisture Target', value: 'Confirmed in writing per order and packing' },
+  { label: 'Packing Options', value: '25 kg / 50 kg bags or custom buyer formats' },
+  { label: '20 ft Container Load', value: 'Confirmed per bag size and packing plan' },
   { label: 'Documentation & Labeling', value: 'Discussed and confirmed per destination market' },
 ];
 
@@ -131,6 +154,12 @@ export function buildProductWhatsAppMessage(productName: string): string {
   return `Hello Mhalsai Global, I would like to enquire about ${productName}. Please share availability and typical specifications.`;
 }
 
+export function buildInquiryEmailSubject(productName: string, destinationPort: string): string {
+  const product = productName.trim() || 'Export Enquiry';
+  const dest = destinationPort.trim();
+  return dest ? `Export Enquiry: ${product} - ${dest}` : `Export Enquiry: ${product}`;
+}
+
 export function buildInquiryWhatsAppText(data: Partial<InquiryFormData>): string {
   const lines = [
     'Hello Mhalsai Global, sharing my export enquiry:',
@@ -139,6 +168,7 @@ export function buildInquiryWhatsAppText(data: Partial<InquiryFormData>): string
     data.email?.trim() ? `Email: ${data.email.trim()}` : '',
     data.phone?.trim() ? `Phone: ${data.phone.trim()}` : '',
     data.productInterest?.trim() ? `Product: ${data.productInterest.trim()}` : '',
+    data.quantity?.trim() ? `Quantity: ${data.quantity.trim()}` : '',
     data.destinationPort?.trim() ? `Destination: ${data.destinationPort.trim()}` : '',
     data.message?.trim() ? `Notes: ${data.message.trim()}` : '',
   ].filter(Boolean);

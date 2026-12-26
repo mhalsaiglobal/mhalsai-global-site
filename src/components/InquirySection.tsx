@@ -4,6 +4,7 @@ import { WhatsAppIcon } from './Icons';
 import {
   COMPANY_INFO,
   PRODUCT_OPTIONS,
+  buildInquiryEmailSubject,
   buildInquiryWhatsAppText,
   buildProductWhatsAppMessage,
   buildWhatsAppUrl,
@@ -17,15 +18,21 @@ const WEB3FORMS_ACCESS_KEY = '570b78e5-7f56-44e9-80bc-0f59b168202f';
 interface InquirySectionProps {
   selectedProduct: string;
   onProductChange: (value: string) => void;
+  onOpenPrivacy: () => void;
 }
 
-export function InquirySection({ selectedProduct, onProductChange }: InquirySectionProps) {
+export function InquirySection({
+  selectedProduct,
+  onProductChange,
+  onOpenPrivacy,
+}: InquirySectionProps) {
   const [formData, setFormData] = useState<InquiryFormData>({
     name: '',
     company: '',
     email: '',
     phone: '',
     productInterest: selectedProduct,
+    quantity: '',
     destinationPort: '',
     message: '',
   });
@@ -41,6 +48,17 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
     setFormData((prev) => ({ ...prev, productInterest: selectedProduct }));
   }, [selectedProduct]);
 
+  useEffect(() => {
+    const scriptId = 'web3forms-hcaptcha-script';
+    if (document.getElementById(scriptId)) return;
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.src = 'https://web3forms.com/client/script.js';
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, []);
+
   const contactWaUrl = buildWhatsAppUrl(buildProductWhatsAppMessage(selectedProduct));
 
   const updateField = <K extends keyof InquiryFormData>(key: K, value: InquiryFormData[K]) => {
@@ -55,6 +73,7 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     const validation = validateInquiryForm(formData);
     if (!validation.valid) {
       setFieldErrors(validation.errors);
@@ -83,15 +102,26 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
     try {
       const payload = new FormData();
       payload.append('access_key', WEB3FORMS_ACCESS_KEY);
-      payload.append('subject', 'New Export Enquiry: Mhalsai Global');
+      payload.append(
+        'subject',
+        buildInquiryEmailSubject(formData.productInterest, formData.destinationPort)
+      );
       payload.append('from_name', 'Mhalsai Global Website');
       payload.append('name', formData.name);
       payload.append('company', formData.company);
       payload.append('email', formData.email);
       payload.append('phone', formData.phone);
       payload.append('product_interest', formData.productInterest);
+      payload.append('quantity', formData.quantity);
       payload.append('destination_port', formData.destinationPort);
       payload.append('message', formData.message);
+
+      const hCaptchaField = formEl.querySelector<HTMLTextAreaElement>(
+        'textarea[name="h-captcha-response"]'
+      );
+      if (hCaptchaField?.value) {
+        payload.append('h-captcha-response', hCaptchaField.value);
+      }
 
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -111,6 +141,7 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
           email: '',
           phone: '',
           productInterest: selectedProduct,
+          quantity: '',
           destinationPort: '',
           message: '',
         });
@@ -157,6 +188,14 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
                 <a href={`mailto:${COMPANY_INFO.email}`}>{COMPANY_INFO.email}</a>
               </p>
             </div>
+            <div className="detail-item">
+              <h4>Trade &amp; Orders</h4>
+              <p>
+                Trial and bulk quantities discussed per order. FOB / CIF and payment terms agreed
+                in writing. Samples available on request (courier charges confirmed per
+                destination).
+              </p>
+            </div>
           </div>
 
           <div className="quick-connect-box">
@@ -165,22 +204,25 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
               Pre-filled enquiry for <strong>{selectedProduct}</strong>. Message us directly to
               discuss availability, packaging, and typical specifications.
             </p>
-            <a
-              href={contactWaUrl}
-              id="contactWhatsAppBtn"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp btn-full"
-            >
-              <WhatsAppIcon size={16} />
-              <span>WhatsApp Us</span>
-            </a>
+            <div className="panel-action-foot">
+              <a
+                href={contactWaUrl}
+                id="contactWhatsAppBtn"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp btn-full"
+              >
+                <WhatsAppIcon size={16} />
+                <span>WhatsApp Us</span>
+              </a>
+              <p className="panel-micro-note">Typical reply: within 1 business day (Asia/Kolkata, UTC+5:30).</p>
+            </div>
           </div>
         </div>
 
         <div className="contact-form-panel reveal delay-1">
           <h3>Send Enquiry</h3>
-          <p className="form-sub">We respond clearly and promptly from our Jalgaon office.</p>
+          <p className="form-sub">We reply within 1 business day (Asia/Kolkata, UTC+5:30).</p>
 
           <form onSubmit={handleSubmit} noValidate id="inquiryForm">
             <div className="form-row">
@@ -246,21 +288,34 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
               </div>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="product">Product *</label>
-              <select
-                id="product"
-                name="product_interest"
-                required
-                value={formData.productInterest}
-                onChange={(e) => updateField('productInterest', e.target.value)}
-              >
-                {PRODUCT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="product">Product *</label>
+                <select
+                  id="product"
+                  name="product_interest"
+                  required
+                  value={formData.productInterest}
+                  onChange={(e) => updateField('productInterest', e.target.value)}
+                >
+                  {PRODUCT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="quantity">Approximate Quantity</label>
+                <input
+                  type="text"
+                  id="quantity"
+                  name="quantity"
+                  placeholder="e.g. 500 kg trial, or 1 x 20 ft"
+                  value={formData.quantity}
+                  onChange={(e) => updateField('quantity', e.target.value)}
+                />
+              </div>
             </div>
 
             <div className="form-group">
@@ -276,13 +331,13 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
             </div>
 
             <div className="form-group">
-              <label htmlFor="message">Quantity, Packaging &amp; Enquiry Details *</label>
+              <label htmlFor="message">Packaging and Other Details *</label>
               <textarea
                 id="message"
                 name="message"
                 rows={4}
                 required
-                placeholder="Share approximate order volume, preferred bag size, or specifications needed..."
+                placeholder="Preferred bag size, specification needed, or any questions..."
                 value={formData.message}
                 onChange={(e) => updateField('message', e.target.value)}
                 aria-invalid={Boolean(fieldErrors.message)}
@@ -299,10 +354,26 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
               aria-hidden="true"
             />
 
-            <button type="submit" className="btn btn-pill-primary btn-full form-submit-btn" disabled={submitting}>
-              <Mail size={16} aria-hidden="true" />
-              <span>{submitting ? 'Sending...' : 'Send Enquiry'}</span>
-            </button>
+            <div className="captcha-wrap">
+              <div className="h-captcha" data-captcha="true" />
+            </div>
+
+            <div className="panel-action-foot">
+              <button
+                type="submit"
+                className="btn btn-pill-primary btn-full form-submit-btn"
+                disabled={submitting}
+              >
+                <Mail size={16} aria-hidden="true" />
+                <span>{submitting ? 'Sending...' : 'Request a Quote'}</span>
+              </button>
+              <p className="panel-micro-note">
+                Used only to reply to your enquiry.{' '}
+                <button type="button" className="inline-text-link" onClick={onOpenPrivacy}>
+                  Privacy notice
+                </button>
+              </p>
+            </div>
 
             {status.type !== 'idle' && (
               <div

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
+  ClipboardCheck,
+  FileText,
   Globe2,
   Handshake,
   Mail,
   Menu,
+  MessageSquare,
+  PackageCheck,
   Phone,
   Scale,
   Sprout,
@@ -18,9 +22,11 @@ import {
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './components/Icons';
 import { InquirySection } from './components/InquirySection';
 import { LabSpecDrawer } from './components/LabSpecDrawer';
+import { PrivacyModal } from './components/PrivacyModal';
 import {
   COMPANY_INFO,
   CORE_VALUES,
+  ENQUIRY_STEPS,
   HERO_PILLS,
   HERO_TURMERIC_URL,
   LEAF_LEFT_URL,
@@ -49,9 +55,17 @@ function ValueIcon({ num }: { num: string }) {
   return <Handshake size={19} strokeWidth={1.8} aria-hidden="true" />;
 }
 
+function StepIcon({ num }: { num: string }) {
+  if (num === '1') return <MessageSquare size={22} strokeWidth={1.8} aria-hidden="true" />;
+  if (num === '2') return <FileText size={22} strokeWidth={1.8} aria-hidden="true" />;
+  if (num === '3') return <ClipboardCheck size={22} strokeWidth={1.8} aria-hidden="true" />;
+  return <PackageCheck size={22} strokeWidth={1.8} aria-hidden="true" />;
+}
+
 export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('#home');
   const [selectedProduct, setSelectedProduct] = useState<string>('Turmeric Powder');
 
@@ -206,8 +220,8 @@ export default function App() {
                 src={LOGO_ASSET_URL}
                 alt="Mhalsai Global circular maroon and gold lotus emblem"
                 className="nav-logo"
-                width={44}
-                height={44}
+                width={192}
+                height={192}
               />
             </span>
             <span className="brand-wordmark">{COMPANY_INFO.wordmark}</span>
@@ -234,7 +248,7 @@ export default function App() {
               className="btn btn-nav-pill"
               onClick={() => setMenuOpen(false)}
             >
-              Send Enquiry
+              Request a Quote
             </a>
           </nav>
 
@@ -259,19 +273,23 @@ export default function App() {
             src={LEAF_LEFT_URL}
             alt=""
             aria-hidden="true"
+            width={195}
+            height={310}
             className="hero-edge-leaf hero-leaf-left"
             data-parallax
-            data-parallax-speed="-38"
+            data-parallax-speed="-32"
             data-parallax-rotate="-4"
           />
           <img
             src={LEAF_RIGHT_URL}
             alt=""
             aria-hidden="true"
+            width={227}
+            height={317}
             className="hero-edge-leaf hero-leaf-right"
             data-parallax
-            data-parallax-speed="42"
-            data-parallax-rotate="4.5"
+            data-parallax-speed="34"
+            data-parallax-rotate="4"
           />
 
           <div className="container hero-grid">
@@ -281,9 +299,8 @@ export default function App() {
                 Bringing Quality Indian Products to the World.
               </h1>
               <p className="hero-desc hero-enter hero-enter-3">
-                Based in India, Mhalsai Global supplies turmeric powder, spices, banana products,
-                and dehydrated fruits and vegetables to global buyers through honest communication
-                and reliable partnerships.
+                Indian turmeric powder and food ingredients for importers, wholesalers and food
+                processors. Send us your quantity, packaging and destination port for a quotation.
               </p>
 
               <div className="hero-cta-row hero-enter hero-enter-4">
@@ -314,13 +331,17 @@ export default function App() {
 
             {/* Right Column: Turmeric bowl visual with gentle float drift */}
             <div className="hero-visual hero-enter hero-enter-3">
-              <div className="parchment-stage hero-float">
-                <img
-                  src={HERO_TURMERIC_URL}
-                  alt="Pure Indian turmeric powder in a clay bowl alongside whole and dried turmeric rhizomes"
-                  className="hero-turmeric-img"
-                />
-              </div>
+              <figure className="hero-figure">
+                <div className="parchment-stage hero-float">
+                  <img
+                    src={HERO_TURMERIC_URL}
+                    alt="Indian turmeric powder in a clay bowl alongside whole and dried turmeric rhizomes"
+                    className="hero-turmeric-img"
+                    width={900}
+                    height={770}
+                  />
+                </div>
+              </figure>
             </div>
           </div>
 
@@ -339,15 +360,15 @@ export default function App() {
           <div
             className="section-cutout cutout-left-about"
             data-parallax
-            data-parallax-speed="-44"
-            data-parallax-rotate="-5"
+            data-parallax-speed="-38"
+            data-parallax-rotate="-4"
           >
             <TurmericRhizomeCutout />
           </div>
           <div
             className="section-cutout cutout-right-about"
             data-parallax
-            data-parallax-speed="36"
+            data-parallax-speed="32"
             data-parallax-rotate="4"
           >
             <TurmericLeafCloudCutout />
@@ -358,12 +379,9 @@ export default function App() {
               <p className="section-tag">ABOUT US</p>
               <h2>Building Trust Through Quality and Relationships.</h2>
               <p className="about-story">
-                At Mhalsai Global, we believe good business begins with trust, quality, and genuine
-                relationships. Based in India, we work with a range of agricultural and food
-                products, including turmeric powder, spices, banana products, and dehydrated fruits
-                and vegetables, connecting quality Indian products with global markets. We look
-                forward to building lasting partnerships through honest communication, consistent
-                quality, and a commitment to doing business the right way.
+                Mhalsai Global is a merchant exporter based in Jalgaon, India. We work with
+                turmeric powder, spices, banana products, and dehydrated fruits and vegetables,
+                connecting these Indian products with buyers in global markets.
               </p>
             </div>
 
@@ -371,7 +389,7 @@ export default function App() {
               {CORE_VALUES.map((val, idx) => (
                 <article
                   key={val.num}
-                  className={`value-card reveal delay-${idx + 1}`}
+                  className={`value-card value-card-accent reveal delay-${idx + 1}`}
                 >
                   <span className="value-icon-wrap">
                     <ValueIcon num={val.num} />
@@ -389,8 +407,8 @@ export default function App() {
           <div
             className="section-cutout cutout-right-turmeric"
             data-parallax
-            data-parallax-speed="-42"
-            data-parallax-rotate="5"
+            data-parallax-speed="-36"
+            data-parallax-rotate="4"
           >
             <SlicedTurmericCutout />
           </div>
@@ -398,23 +416,25 @@ export default function App() {
           <div className="container">
             <div className="turmeric-card reveal">
               <div className="turmeric-card-grid">
-                <div className="turmeric-visual-col">
+                <figure className="turmeric-visual-col">
                   <div className="turmeric-photo-frame">
                     <img
                       src={RHIZOME_SLICE_URL}
                       alt="Sliced Indian turmeric rhizomes alongside fine ground turmeric powder"
                       className="turmeric-feature-img"
+                      width={490}
+                      height={310}
                     />
                   </div>
-                </div>
+                </figure>
 
                 <div className="turmeric-copy-col">
                   <p className="section-tag">FLAGSHIP PRODUCT</p>
                   <h2>Turmeric Powder</h2>
                   <p className="turmeric-desc">
-                    Carefully sourced turmeric powder from India, intended for buyers seeking
-                    quality products for their markets. Product specifications, packaging
-                    requirements and order quantities can be discussed based on buyer needs.
+                    Carefully sourced turmeric powder from India, supplied to your agreed written
+                    specification. Packaging formats, lab reports and order quantities are confirmed
+                    per order.
                   </p>
 
                   <div className="turmeric-badges" role="list" aria-label="Product highlights">
@@ -463,7 +483,7 @@ export default function App() {
           <div
             className="section-cutout cutout-left-products"
             data-parallax
-            data-parallax-speed="40"
+            data-parallax-speed="34"
             data-parallax-rotate="-4"
           >
             <SlicedTurmericCutout />
@@ -471,7 +491,7 @@ export default function App() {
           <div
             className="section-cutout cutout-right-products"
             data-parallax
-            data-parallax-speed="-36"
+            data-parallax-speed="-32"
             data-parallax-rotate="4"
           >
             <TurmericRhizomeCutout />
@@ -497,7 +517,7 @@ export default function App() {
                     className="btn btn-gold-outline btn-sm btn-full"
                     onClick={() => setSelectedProduct(item.selectValue)}
                   >
-                    Send Enquiry
+                    Request a Quote
                   </a>
                 </article>
               ))}
@@ -505,10 +525,44 @@ export default function App() {
           </div>
         </section>
 
+        {/* How an Enquiry Works (Deep Maroon Process Band) */}
+        <section className="enquiry-steps-section" aria-labelledby="enquiryStepsTitle">
+          <div
+            className="section-cutout cutout-steps-right"
+            data-parallax
+            data-parallax-speed="-24"
+            data-parallax-rotate="4"
+          >
+            <TurmericRhizomeCutout />
+          </div>
+          <div className="container">
+            <h2 id="enquiryStepsTitle" className="steps-heading reveal">
+              How an enquiry works
+            </h2>
+            <ol className="steps-timeline">
+              {ENQUIRY_STEPS.map((step, idx) => (
+                <li key={step.num} className={`step-item reveal delay-${Math.min(idx + 1, 3)}`}>
+                  <div className="step-badge-wrap">
+                    <span className="step-circle">
+                      <StepIcon num={step.num} />
+                    </span>
+                    <span className="step-num tabular" aria-hidden="true">
+                      {step.num}
+                    </span>
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
         {/* Contact & Web3Forms Inquiry */}
         <InquirySection
           selectedProduct={selectedProduct}
           onProductChange={setSelectedProduct}
+          onOpenPrivacy={() => setPrivacyOpen(true)}
         />
       </main>
 
@@ -533,8 +587,8 @@ export default function App() {
                 src={LOGO_ASSET_URL}
                 alt="Mhalsai Global circular lotus emblem"
                 className="footer-logo"
-                width={58}
-                height={58}
+                width={192}
+                height={192}
               />
             </span>
             <p className="footer-tagline">{COMPANY_INFO.tagline}</p>
@@ -584,10 +638,23 @@ export default function App() {
         </div>
         <div className="footer-bottom">
           <div className="container footer-bottom-content">
-            <p>&copy; 2026 Mhalsai Global. All rights reserved.</p>
+            <p>&copy; 2027 Mhalsai Global. All rights reserved.</p>
+            <p className="footer-disclaimer">
+              Information on this site is general. Specifications, price and availability are
+              confirmed in writing.
+            </p>
+            <button
+              type="button"
+              className="footer-privacy-btn"
+              onClick={() => setPrivacyOpen(true)}
+            >
+              Privacy notice
+            </button>
           </div>
         </div>
       </footer>
+
+      <PrivacyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>
   );
 }

@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CORE_VALUES,
+  ENQUIRY_STEPS,
   HERO_PILLS,
   OTHER_PRODUCTS,
   TURMERIC_BADGES,
   TYPICAL_PARAMETERS,
+  buildInquiryEmailSubject,
   buildInquiryWhatsAppText,
   buildProductWhatsAppMessage,
   buildWhatsAppUrl,
@@ -39,6 +41,17 @@ test('buildInquiryWhatsAppText omits empty fields and preserves populated buyer 
   assert.ok(!text.includes('—'));
 });
 
+test('buildInquiryEmailSubject includes product and destination port cleanly', () => {
+  assert.equal(
+    buildInquiryEmailSubject('Turmeric Powder', 'Jebel Ali'),
+    'Export Enquiry: Turmeric Powder - Jebel Ali'
+  );
+  assert.equal(
+    buildInquiryEmailSubject('Spice Blends', ''),
+    'Export Enquiry: Spice Blends'
+  );
+});
+
 test('validateInquiryForm catches invalid email, short phone, and empty required fields', () => {
   const bad = validateInquiryForm({
     name: '',
@@ -46,6 +59,7 @@ test('validateInquiryForm catches invalid email, short phone, and empty required
     email: 'not-an-email',
     phone: '123',
     productInterest: 'Turmeric Powder',
+    quantity: '',
     destinationPort: '',
     message: '',
   });
@@ -61,8 +75,9 @@ test('validateInquiryForm catches invalid email, short phone, and empty required
     email: 'aisha@globalfoods.com',
     phone: '+44 20 7946 0018',
     productInterest: 'Turmeric Powder',
+    quantity: '500 kg trial',
     destinationPort: 'Felixstowe',
-    message: 'Looking for 10 MT bulk supply details.',
+    message: 'Looking for bulk supply details.',
   });
   assert.equal(good.valid, true);
 });
@@ -99,6 +114,7 @@ test('copy arrays contain zero prohibited compliance claims or em-dashes', () =>
     ...HERO_PILLS,
     ...TURMERIC_BADGES,
     ...CORE_VALUES.flatMap((v) => [v.title, v.description]),
+    ...ENQUIRY_STEPS.flatMap((s) => [s.title, s.description]),
     ...OTHER_PRODUCTS.flatMap((p) => [p.title, p.description]),
     ...TYPICAL_PARAMETERS.flatMap((r) => [r.label, r.value]),
   ].join(' ');
