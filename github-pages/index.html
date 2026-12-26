@@ -12,7 +12,9 @@
     <meta property="og:image" content="assets/hero_turmeric.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#5A1818" />
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -355,7 +357,7 @@
                       aria-expanded="false"
                       aria-controls="fullSpecDrawer"
                     >
-                      <span>View Typical Parameter Guide (Subject to Order Confirmation)</span>
+                      <span>View Specifications</span>
                       <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m6 9 6 6 6-6"></path>
                       </svg>
@@ -566,7 +568,10 @@
                   rel="noopener noreferrer"
                   class="btn btn-whatsapp btn-full"
                 >
-                  WhatsApp Us
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.21c-.24.67-1.39 1.29-1.92 1.36-.49.07-1.12.1-1.8-.11-.41-.13-.95-.31-1.63-.6-2.87-1.24-4.74-4.13-4.88-4.32-.14-.19-1.17-1.55-1.17-2.96 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.69-.17 1.36z" />
+                  </svg>
+                  <span>WhatsApp Us</span>
                 </a>
               </div>
             </div>
@@ -673,8 +678,12 @@
                   aria-hidden="true"
                 />
 
-                <button type="submit" class="btn btn-pill-primary btn-full" id="submitBtn">
-                  Send Enquiry
+                <button type="submit" class="btn btn-pill-primary btn-full form-submit-btn" id="submitBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                  <span id="submitBtnLabel">Send Enquiry</span>
                 </button>
 
                 <div class="form-status" role="status" aria-live="polite" id="formStatus" hidden></div>

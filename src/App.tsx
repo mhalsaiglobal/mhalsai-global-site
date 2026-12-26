@@ -442,7 +442,7 @@ export default function App() {
                       aria-controls="fullSpecDrawer"
                       onClick={() => setDrawerOpen((prev) => !prev)}
                     >
-                      <span>View Typical Parameter Guide (Subject to Order Confirmation)</span>
+                      <span>View Specifications</span>
                       <ChevronDown
                         size={16}
                         aria-hidden="true"

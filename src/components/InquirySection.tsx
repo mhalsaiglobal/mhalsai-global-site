@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Mail } from 'lucide-react';
+import { WhatsAppIcon } from './Icons';
 import {
   COMPANY_INFO,
   PRODUCT_OPTIONS,
@@ -170,7 +172,8 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
               rel="noopener noreferrer"
               className="btn btn-whatsapp btn-full"
             >
-              WhatsApp Us
+              <WhatsAppIcon size={16} />
+              <span>WhatsApp Us</span>
             </a>
           </div>
         </div>
@@ -296,8 +299,9 @@ export function InquirySection({ selectedProduct, onProductChange }: InquirySect
               aria-hidden="true"
             />
 
-            <button type="submit" className="btn btn-pill-primary btn-full" disabled={submitting}>
-              {submitting ? 'Sending...' : 'Send Enquiry'}
+            <button type="submit" className="btn btn-pill-primary btn-full form-submit-btn" disabled={submitting}>
+              <Mail size={16} aria-hidden="true" />
+              <span>{submitting ? 'Sending...' : 'Send Enquiry'}</span>
             </button>
 
             {status.type !== 'idle' && (

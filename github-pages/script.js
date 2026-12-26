@@ -206,6 +206,7 @@
   var form = document.getElementById('inquiryForm');
   var keyInput = document.getElementById('web3formsKey');
   var submitBtn = document.getElementById('submitBtn');
+  var submitBtnLabel = document.getElementById('submitBtnLabel');
   var formStatus = document.getElementById('formStatus');
 
   function setFieldError(id, msg) {
@@ -310,10 +311,8 @@
         return;
       }
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending...';
-      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitBtnLabel) submitBtnLabel.textContent = 'Sending...';
       if (formStatus) formStatus.hidden = true;
 
       var formData = new FormData(form);
@@ -347,10 +346,8 @@
           );
         })
         .finally(function () {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Send Enquiry';
-          }
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnLabel) submitBtnLabel.textContent = 'Send Enquiry';
         });
     });
   }
